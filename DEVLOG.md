@@ -59,3 +59,33 @@
 **What I learned:**
 - Dataset imbalance is one of the most common real-world ML problems
 - Iterating: train → test → find weakness → fix data → retrain. This IS the job.
+
+## 2026-12-04 — Brain v2 trained (GPU + mirror trick)
+
+**What I did:**
+- Re-ran training on Colab with GPU enabled (caught and fixed a CPU fallback)
+- 20 epochs with mirror augmentation: wrongness 0.0422 → 0.0141
+- Reality check: frame 11823 brain [-1.1] vs human [-1.0] — hard-left matched
+
+**What I learned:**
+- Always verify the hardware line ("Brain built on cuda") — CPU fallback is 50x slower
+- Augmentation = free extra data by transforming what you already have
+
+## 2026-12-04 — Brain v2 drives (objective eval)
+
+**Result:** 3 headless test episodes, 1000 steps each, ZERO crashes.
+Scores: 97 / 10 / -66 (varies by random track; gas floor 0.3 = slow driving).
+
+**Diagnosis for v3:** dataset had 93.7% no-gas frames → timid brain.
+Plan: record v3 data holding gas constantly, retrain.
+
+**What I learned:**
+- Evaluate with numbers, not vibes
+- A patch (gas floor) treats symptoms; better data treats the cause
+
+## 2026-12-04 — v3 failed (-82 avg), root cause + v4 plan
+
+**What happened:** v3 (steer+gas+brake with mixed old/new data) consistently scored ~-82 — systematic failure.
+**Root cause:** 3 jobs at once with conflicting data (94% coasting + new all-gas data) confused gas control.
+**v4 fix:** brain learns ONLY steering; gas = cruise control; crop dashboard bar (it broke mirror consistency).
+**Lesson:** simplify the problem — one job per brain. Slightly higher training loss can still mean better driving.
